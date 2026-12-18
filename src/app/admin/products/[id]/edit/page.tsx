@@ -29,9 +29,12 @@ async function fetchProduct(id: string): Promise<Product> {
   return res.data;
 }
 
-async function updateProduct(id: string, data: Record<string, unknown>): Promise<{ success: boolean }> {
-  await api.put(`/products/${id}`, data);
-  return { success: true };
+async function updateProduct(id: string, data: Record<string, unknown>): Promise<Product> {
+  const res = await api.put<{ success: boolean; data?: Product }>(`/products/${id}`, data);
+  if (!res.success || !res.data) {
+    throw new ApiError("The server did not confirm the product update.", 502);
+  }
+  return res.data;
 }
 
 async function deleteProduct(id: string): Promise<void> {
@@ -66,8 +69,8 @@ export default function EditProductPage() {
 
   const updateMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => updateProduct(productId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["product", productId] });
+    onSuccess: (updatedProduct) => {
+      queryClient.setQueryData(["product", productId], updatedProduct);
       queryClient.invalidateQueries({ queryKey: ["products"] });
       toast("success", "Product updated successfully");
       router.push("/admin/products");
@@ -75,14 +78,14 @@ export default function EditProductPage() {
     onError: (err) => {
       if (err instanceof ApiError) {
         if (err.status === 409) {
-          toast("error", "This product already exists.");
+          toast("error", err.message || "This product already exists.");
         } else if (err.status === 400) {
           toast("error", err.message || "Please fill in all required fields.");
         } else {
-          toast("error", "Something went wrong. Please try again.");
+          toast("error", err.message || "Failed to update the product.");
         }
       } else {
-        toast("error", "Something went wrong. Please try again.");
+        toast("error", err instanceof Error ? err.message : "Failed to update the product.");
       }
     },
   });
@@ -160,7 +163,7 @@ export default function EditProductPage() {
 
       <ProductForm
         initialData={product}
-        onSubmit={(data) => updateMutation.mutate(toProductPayload(data as Record<string, unknown>))}
+        onSubmit={(data) => updateMutation.mutateAsync(toProductPayload(data as Record<string, unknown>))}
         isLoading={updateMutation.isPending}
       />
 

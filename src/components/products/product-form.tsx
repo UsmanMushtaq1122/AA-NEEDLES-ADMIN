@@ -44,7 +44,7 @@ const CARE_SUGGESTIONS = [
 
 interface ProductFormProps {
   initialData?: Product;
-  onSubmit: (data: ProductFormData) => void;
+  onSubmit: (data: ProductFormData) => void | Promise<unknown>;
   isLoading?: boolean;
 }
 
@@ -486,7 +486,7 @@ function ProductForm({ initialData, onSubmit, isLoading }: ProductFormProps) {
         );
       }
 
-      onSubmit({ ...data, images: finalImages } as ProductFormData);
+      await onSubmit({ ...data, images: finalImages } as ProductFormData);
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Failed to save product. Please try again."
