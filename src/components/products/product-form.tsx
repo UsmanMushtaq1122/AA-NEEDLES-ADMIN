@@ -541,7 +541,9 @@ function ProductForm({ initialData, onSubmit, isLoading }: ProductFormProps) {
                     label="Compare At Price (PKR)"
                     type="number"
                     placeholder="0"
-                    {...register("compareAtPrice", { valueAsNumber: true })}
+                    {...register("compareAtPrice", {
+                      setValueAs: (value) => (value === "" ? null : Number(value)),
+                    })}
                     error={errors.compareAtPrice?.message}
                   />
                   <Input

@@ -49,6 +49,7 @@ export const productSchema = z.object({
     .number({ invalid_type_error: "Invalid price value entered." })
     .finite("Invalid price value entered.")
     .min(0, "Price cannot be negative.")
+    .nullable()
     .optional()
     .catch(undefined),
   costPrice: z
