@@ -48,11 +48,13 @@ export const productSchema = z.object({
   compareAtPrice: z
     .number({ invalid_type_error: "Invalid price value entered." })
     .finite("Invalid price value entered.")
+    .min(0, "Price cannot be negative.")
     .optional()
     .catch(undefined),
   costPrice: z
     .number({ invalid_type_error: "Invalid price value entered." })
     .finite("Invalid price value entered.")
+    .min(0, "Price cannot be negative.")
     .optional()
     .catch(undefined),
   sku: z.string().min(1, "SKU is required."),
