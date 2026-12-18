@@ -59,7 +59,7 @@ export default function EditProductPage() {
   const { toast } = useToast();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  const { data: product, isLoading } = useQuery({
+  const { data: product, isLoading, isFetching } = useQuery({
     queryKey: ["product", productId],
     queryFn: () => fetchProduct(productId),
   });
@@ -67,6 +67,7 @@ export default function EditProductPage() {
   const updateMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => updateProduct(productId, data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["product", productId] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
       toast("success", "Product updated successfully");
       router.push("/admin/products");
@@ -111,7 +112,7 @@ export default function EditProductPage() {
     },
   });
 
-  if (isLoading) {
+  if (isLoading || isFetching) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
