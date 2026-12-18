@@ -74,18 +74,33 @@ export default function SettingsPage() {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const res = await api.get<{ data: SettingsForm }>("/settings");
+        const res = await api.get<{ success: boolean; data: SettingsForm }>("/settings");
+        if (!res.success || !res.data) {
+          throw new Error("The settings response was incomplete.");
+        }
         reset(res.data);
       } catch (error) {
         console.error("Failed to fetch settings", error);
+        toast(
+          "error",
+          error instanceof Error
+            ? `Failed to load settings: ${error.message}`
+            : "Failed to load settings."
+        );
       }
     };
     fetchSettings();
-  }, [reset]);
+  }, [reset, toast]);
 
   const saveMutation = useMutation({
-    mutationFn: (data: SettingsForm) => api.put("/settings", data),
-    onSuccess: () => {
+    mutationFn: (data: SettingsForm) =>
+      api.put<{ success: boolean; data: SettingsForm }>("/settings", data),
+    onSuccess: (response) => {
+      if (!response.success || !response.data) {
+        toast("error", "Settings were saved, but the response could not be verified.");
+        return;
+      }
+      reset(response.data);
       toast("success", "Settings saved successfully");
     },
     onError: (error: Error) => {
