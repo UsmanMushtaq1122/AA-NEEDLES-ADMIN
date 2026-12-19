@@ -158,7 +158,7 @@ class ApiClient {
   }
 
   async get<T>(endpoint: string, token?: string): Promise<T> {
-    return this.request<T>(endpoint, { method: "GET", token });
+    return this.request<T>(endpoint, { method: "GET", token, cache: "no-store" });
   }
 
   async post<T>(endpoint: string, body?: unknown, token?: string): Promise<T> {
