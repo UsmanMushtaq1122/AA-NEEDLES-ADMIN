@@ -73,6 +73,8 @@ export default function Breadcrumbs({ pathname }: BreadcrumbsProps) {
         if (segment === "admin") return null;
 
         const isLast = index === segments.length - 1;
+        const isProductIdOnEditPage =
+          segments[index - 1] === "products" && segments[index + 1] === "edit";
         const href = "/" + segments.slice(0, index + 1).join("/");
         const label = formatSegment(segment);
 
@@ -84,6 +86,8 @@ export default function Breadcrumbs({ pathname }: BreadcrumbsProps) {
                 <span className="h-1.5 w-1.5 rounded-full bg-[#C9A96E]" />
                 {label}
               </span>
+            ) : isProductIdOnEditPage ? (
+              <span className="font-medium text-gray-500">{label}</span>
             ) : (
               <Link
                 href={href}
